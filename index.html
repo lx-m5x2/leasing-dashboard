@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leasing Agent Performance — McKay PM</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; color: #1a2535; min-height: 100vh; }
+
+header { background: #fff; border-bottom: 2px solid #d0dce8; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+header h1 { font-size: 1.4rem; color: #1a5276; }
+.header-sub { font-size: 0.8rem; color: #7f8fa4; margin-top: 3px; }
+
+.loading-bar { height: 3px; background: #e8edf2; }
+.loading-bar-fill { height: 3px; background: #2e86c1; width: 0; transition: width 0.4s ease; }
+.error-bar { background: #fdf2f2; border: 1px solid #e8b4b4; color: #922b21; padding: 12px 20px; margin: 16px 32px; border-radius: 6px; font-size: 0.85rem; display: none; }
+
+.period-bar { background: #fff; border-bottom: 1px solid #d0dce8; padding: 12px 32px; }
+.period-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pb { padding: 6px 16px; font-size: 0.83rem; font-weight: 600; border-radius: 20px; border: 1px solid #d0dce8; background: #fff; color: #7f8fa4; cursor: pointer; transition: all 0.15s; }
+.pb:hover { border-color: #2e86c1; color: #2e86c1; }
+.pb.active { background: #1a5276; border-color: #1a5276; color: #fff; }
+.period-sep { width: 1px; height: 22px; background: #d0dce8; margin: 0 4px; }
+.date-input { background: #fff; border: 1px solid #c8d6e0; padding: 6px 10px; border-radius: 6px; font-size: 0.83rem; outline: none; color: #1a2535; }
+.date-input:focus { border-color: #2e86c1; box-shadow: 0 0 0 2px #d6eaf8; }
+
+.panel { padding: 28px 32px; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.kpi-card { background: #fff; border: 1px solid #d0dce8; border-left: 4px solid #2e86c1; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.kpi-card .kpi-label { font-size: 0.72rem; color: #7f8fa4; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+.kpi-card .kpi-value { font-size: 1.65rem; font-weight: 700; color: #1a5276; line-height: 1.1; }
+.kpi-card .kpi-sub { font-size: 0.73rem; color: #a0aebb; margin-top: 5px; }
+.kpi-card.good { border-left-color: #1e8449; } .kpi-card.good .kpi-value { color: #1e8449; }
+.kpi-card.warn { border-left-color: #ca6f1e; } .kpi-card.warn .kpi-value { color: #ca6f1e; }
+.kpi-card.bad  { border-left-color: #c0392b; } .kpi-card.bad  .kpi-value { color: #c0392b; }
+
+.section-title { font-size: 1rem; color: #1a5276; font-weight: 600; margin: 0 0 14px; padding-bottom: 6px; border-bottom: 2px solid #d0dce8; }
+
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { text-align: left; padding: 10px 12px; font-size: 0.72rem; color: #7f8fa4; text-transform: uppercase; letter-spacing: 0.7px; border-bottom: 2px solid #d0dce8; background: #f4f6f9; white-space: nowrap; cursor: pointer; user-select: none; }
+.data-table th:hover { color: #1a5276; }
+.data-table th.sorted { color: #2e86c1; }
+.data-table th.num { text-align: right; }
+.data-table td { padding: 9px 12px; font-size: 0.85rem; border-bottom: 1px solid #e8edf2; background: #fff; white-space: nowrap; }
+.data-table td.num { text-align: right; }
+.data-table tr:hover td { background: #eaf2f8; }
+.data-table tr.unassigned td { background: #f8fafc; color: #7f8fa4; }
+.data-table tr.unassigned:hover td { background: #eaf2f8; }
+
+.bar-wrap { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+.bar-bg { height: 6px; border-radius: 3px; background: #e8edf2; flex: 1; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; background: #2e86c1; transition: width 0.3s; }
+.bar-fill.good  { background: #1e8449; }
+.bar-fill.warn  { background: #ca6f1e; }
+.bar-fill.bad   { background: #c0392b; }
+
+.ce-pill { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; }
+.ce-good { background: #d5f5e3; color: #1e8449; }
+.ce-mid  { background: #fef9e7; color: #b7950b; }
+.ce-low  { background: #fadbd8; color: #c0392b; }
+
+.footnote { font-size: 0.75rem; color: #a0aebb; margin-top: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Leasing Agent Performance</h1>
+    <div class="header-sub">McKay Property Management — Response time &amp; funnel by agent</div>
+  </div>
+  <div style="font-size:0.78rem;color:#7f8fa4;" id="dataAge">—</div>
+</header>
+
+<div class="loading-bar"><div class="loading-bar-fill" id="loadingBar"></div></div>
+<div class="error-bar" id="errorBar"></div>
+
+<div class="period-bar">
+  <div class="period-row">
+    <button class="pb" onclick="setPeriod(30,this)">Last 30 Days</button>
+    <button class="pb active" onclick="setPeriod(60,this)">Last 60 Days</button>
+    <button class="pb" onclick="setPeriod(90,this)">Last 90 Days</button>
+    <div class="period-sep"></div>
+    <input type="date" id="dateFrom" class="date-input">
+    <span style="color:#bdc3c7;font-size:0.8rem">–</span>
+    <input type="date" id="dateTo" class="date-input">
+    <button class="pb" onclick="setPeriod('custom',null)">Go</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div id="kpiArea" class="kpi-grid"></div>
+  <div class="section-title">Agent Breakdown</div>
+  <div id="tableArea"></div>
+  <div class="footnote" id="footnote"></div>
+</div>
+
+<script>
+let RAW = null;
+let sortCol = 1, sortAsc = true;  // default: sort by day avg asc
+let activeDays = 60;
+
+// ── LOAD ─────────────────────────────────────────────────────────────────────
+async function loadData() {
+  const bar = document.getElementById('loadingBar');
+  bar.style.width = '30%';
+  try {
+    const r = await fetch('./data/leasing_agents.json?_=' + Date.now());
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    RAW = await r.json();
+    bar.style.width = '100%';
+    setTimeout(() => { bar.style.width = '0'; bar.style.transition = 'none'; setTimeout(() => bar.style.transition = 'width 0.4s ease', 50); }, 400);
+
+    const d = new Date(RAW.fetched_at);
+    document.getElementById('dataAge').textContent = 'Data as of ' + d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+    // Pre-fill custom date inputs
+    document.getElementById('dateFrom').value = RAW.period_from;
+    document.getElementById('dateTo').value   = RAW.period_to;
+
+    render(RAW.rows, RAW.period_from, RAW.period_to, RAW.days);
+  } catch(e) {
+    bar.style.width = '0';
+    const eb = document.getElementById('errorBar');
+    eb.style.display = 'block';
+    eb.textContent = '⚠ Failed to load data: ' + e.message + '. If running locally, serve via a web server (not file://).';
+  }
+}
+
+// ── PERIOD ───────────────────────────────────────────────────────────────────
+function setPeriod(days, btn) {
+  document.querySelectorAll('.pb').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  if (days === 'custom') {
+    const f = document.getElementById('dateFrom').value;
+    const t = document.getElementById('dateTo').value;
+    if (!f || !t) { alert('Enter both dates.'); return; }
+    if (f > t)    { alert('Start must be before end.'); return; }
+    // Filter RAW rows client-side: not possible without re-fetch.
+    // For custom ranges we just show a note.
+    alert('Custom date ranges require a server re-fetch. The dashboard shows the ' + RAW.days + '-day window from the last data refresh.\n\nTo update the range, re-run the fetch script with a different day count.');
+    return;
+  }
+
+  activeDays = days;
+  if (RAW) render(RAW.rows, RAW.period_from, RAW.period_to, RAW.days);
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+function fmt1(v) { return v != null ? v.toFixed(1) : '—'; }
+function fmtPct(v) { return v != null ? Math.round(v) + '%' : '—'; }
+
+function cePillClass(v) {
+  if (v == null) return '';
+  if (v >= 55) return 'ce-good';
+  if (v >= 40) return 'ce-mid';
+  return 'ce-low';
+}
+
+function barClass(hrs) {
+  if (hrs == null) return '';
+  if (hrs <= 8)  return 'good';
+  if (hrs <= 20) return 'warn';
+  return 'bad';
+}
+
+function render(rows, fromDate, toDate, days) {
+  renderKPIs(rows, fromDate, toDate, days);
+  renderTable(rows);
+  renderFootnote(fromDate, toDate);
+}
+
+function renderKPIs(rows, fromDate, toDate, days) {
+  const active = rows.filter(r => !r.unassigned);
+
+  // Portfolio day avg (weighted)
+  const totalDaySum = active.reduce((s,r) => s + (r.day_avg||0) * r.day_n, 0);
+  const totalDayN   = active.reduce((s,r) => s + r.day_n, 0);
+  const portDay     = totalDayN ? (totalDaySum / totalDayN) : null;
+
+  const totalNightSum = active.reduce((s,r) => s + (r.night_avg||0) * r.night_n, 0);
+  const totalNightN   = active.reduce((s,r) => s + r.night_n, 0);
+  const portNight     = totalNightN ? (totalNightSum / totalNightN) : null;
+
+  const fastest = active.filter(r => r.day_avg != null).sort((a,b) => a.day_avg - b.day_avg)[0];
+  const totalLeases = active.reduce((s,r) => s + (r.leases||0), 0);
+  const totalContacts = active.reduce((s,r) => s + r.day_n + r.night_n, 0);
+
+  const fmtDate = s => { const [y,m,d] = s.split('-'); return m+'/'+d+'/'+y.slice(2); };
+
+  document.getElementById('kpiArea').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Period</div>
+      <div class="kpi-value" style="font-size:1.1rem;">${fmtDate(fromDate)} – ${fmtDate(toDate)}</div>
+      <div class="kpi-sub">${days}-day window · ${active.length} agents</div>
+    </div>
+    <div class="kpi-card ${portDay != null && portDay <= 10 ? 'good' : portDay <= 20 ? 'warn' : 'bad'}">
+      <div class="kpi-label">Portfolio Day Avg</div>
+      <div class="kpi-value">${fmt1(portDay)} hrs</div>
+      <div class="kpi-sub">7am–5pm PT · ${totalDayN.toLocaleString()} contacts</div>
+    </div>
+    <div class="kpi-card ${portNight != null && portNight <= 16 ? 'warn' : 'bad'}">
+      <div class="kpi-label">Portfolio Night Avg</div>
+      <div class="kpi-value">${fmt1(portNight)} hrs</div>
+      <div class="kpi-sub">5pm–7am PT · ${totalNightN.toLocaleString()} contacts</div>
+    </div>
+    <div class="kpi-card good">
+      <div class="kpi-label">Fastest Day Response</div>
+      <div class="kpi-value">${fastest ? fmt1(fastest.day_avg) + ' hrs' : '—'}</div>
+      <div class="kpi-sub">${fastest ? fastest.agent : '—'}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Contacts</div>
+      <div class="kpi-value">${totalContacts.toLocaleString()}</div>
+      <div class="kpi-sub">inquiries w/ first-contact recorded</div>
+    </div>`;
+}
+
+const COLS = [
+  { key: 'agent',     label: 'Agent',             num: false },
+  { key: 'day_avg',   label: 'Day Avg (hrs)',      num: true  },
+  { key: 'day_n',     label: 'Day n',              num: true  },
+  { key: 'night_avg', label: 'Night Avg (hrs)',    num: true  },
+  { key: 'night_n',   label: 'Night n',            num: true  },
+  { key: 'ce_pct',    label: 'C→E %',              num: true  },
+  { key: 'leases',    label: 'Leases',             num: true  },
+];
+
+function sortRows(rows) {
+  const key = COLS[sortCol].key;
+  return [...rows].sort((a, b) => {
+    // Always Unassigned last
+    if (a.unassigned && !b.unassigned) return 1;
+    if (!a.unassigned && b.unassigned) return -1;
+    let va = a[key], vb = b[key];
+    if (va == null && vb == null) return 0;
+    if (va == null) return 1;
+    if (vb == null) return -1;
+    if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return sortAsc ? va - vb : vb - va;
+  });
+}
+
+function setSort(col) {
+  if (sortCol === col) sortAsc = !sortAsc;
+  else { sortCol = col; sortAsc = (col === 0); }
+  if (RAW) renderTable(RAW.rows);
+}
+
+function renderTable(rows) {
+  const sorted = sortRows(rows);
+
+  // Max day_avg for bar scaling
+  const maxDay   = Math.max(...rows.map(r => r.day_avg   || 0), 1);
+  const maxNight = Math.max(...rows.map(r => r.night_avg || 0), 1);
+
+  const thead = COLS.map((c, i) => {
+    const active = i === sortCol;
+    const arrow  = active ? (sortAsc ? ' ↑' : ' ↓') : ' ⇅';
+    return `<th class="${c.num ? 'num' : ''}${active ? ' sorted' : ''}" onclick="setSort(${i})">${c.label}<span style="color:#bdc3c7;font-size:0.75em;">${arrow}</span></th>`;
+  }).join('');
+
+  const tbody = sorted.map(r => {
+    const dayBar = r.day_avg != null
+      ? `<div class="bar-wrap"><div class="bar-bg"><div class="bar-fill ${barClass(r.day_avg)}" style="width:${Math.round(r.day_avg/maxDay*100)}%"></div></div><span style="font-size:0.8rem;color:#555;min-width:32px;text-align:right;">${fmt1(r.day_avg)}</span></div>`
+      : '<span style="color:#bdc3c7;">—</span>';
+
+    const nightBar = r.night_avg != null
+      ? `<div class="bar-wrap"><div class="bar-bg"><div class="bar-fill ${barClass(r.night_avg)}" style="width:${Math.round(r.night_avg/maxNight*100)}%"></div></div><span style="font-size:0.8rem;color:#555;min-width:32px;text-align:right;">${fmt1(r.night_avg)}</span></div>`
+      : '<span style="color:#bdc3c7;">—</span>';
+
+    const cePill = r.ce_pct != null
+      ? `<span class="ce-pill ${cePillClass(r.ce_pct)}">${Math.round(r.ce_pct)}%</span>`
+      : '<span style="color:#bdc3c7;">—</span>';
+
+    const leaseVal = r.leases > 0
+      ? `<strong>${r.leases}</strong>`
+      : '<span style="color:#bdc3c7;">0</span>';
+
+    const agentName = r.unassigned
+      ? `<span style="color:#a0aebb;font-style:italic;">${r.agent}</span>`
+      : `<strong>${r.agent}</strong>`;
+
+    return `<tr class="${r.unassigned ? 'unassigned' : ''}">
+      <td>${agentName}</td>
+      <td class="num" style="min-width:140px;">${dayBar}</td>
+      <td class="num" style="color:#7f8fa4;font-size:0.8rem;">${r.day_n || 0}</td>
+      <td class="num" style="min-width:140px;">${nightBar}</td>
+      <td class="num" style="color:#7f8fa4;font-size:0.8rem;">${r.night_n || 0}</td>
+      <td class="num">${cePill}</td>
+      <td class="num">${leaseVal}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('tableArea').innerHTML = `
+    <table class="data-table">
+      <thead><tr>${thead}</tr></thead>
+      <tbody>${tbody}</tbody>
+    </table>`;
+}
+
+function renderFootnote(fromDate, toDate) {
+  const fmtDate = s => { const [y,m,d] = s.split('-'); return m+'/'+d+'/'+y; };
+  document.getElementById('footnote').innerHTML = `
+    <strong>Day</strong> = 7:00am–5:00pm PT &nbsp;|&nbsp; <strong>Night</strong> = 5:01pm–6:59am PT &nbsp;|&nbsp;
+    <strong>C→E %</strong> = % of contacted leads with 2+ touch points (proxy for Contacted→Engaged from m5x2 Stats) &nbsp;|&nbsp;
+    <strong>Leases</strong> = signed leases from new-inquiry funnel only (may undercount renewals) &nbsp;|&nbsp;
+    Period shown: ${fmtDate(fromDate)} – ${fmtDate(toDate)} &nbsp;|&nbsp;
+    Updated daily at 7am PT via GitHub Actions.`;
+}
+
+loadData();
+</script>
+</body>
+</html>

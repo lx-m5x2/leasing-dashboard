@@ -1,0 +1,158 @@
+{
+  "fetched_at": "2026-06-05T01:40:18.774171+00:00",
+  "period_from": "2026-04-05",
+  "period_to": "2026-06-04",
+  "days": 60,
+  "rows": [
+    {
+      "agent": "Viviana Summers",
+      "day_avg": 0.0,
+      "day_n": 1,
+      "night_avg": null,
+      "night_n": 0,
+      "ce_pct": 0.0,
+      "leases": 0,
+      "unassigned": false
+    },
+    {
+      "agent": "Delinda Rodriguez",
+      "day_avg": 0.3,
+      "day_n": 3,
+      "night_avg": null,
+      "night_n": 0,
+      "ce_pct": 66.7,
+      "leases": 0,
+      "unassigned": false
+    },
+    {
+      "agent": "Angelica Avalos",
+      "day_avg": 5.1,
+      "day_n": 252,
+      "night_avg": 13.3,
+      "night_n": 203,
+      "ce_pct": 82.0,
+      "leases": 2,
+      "unassigned": false
+    },
+    {
+      "agent": "Kaeli Johnny",
+      "day_avg": 11.6,
+      "day_n": 103,
+      "night_avg": 20.4,
+      "night_n": 68,
+      "ce_pct": 89.5,
+      "leases": 2,
+      "unassigned": false
+    },
+    {
+      "agent": "Alejandro Castelan",
+      "day_avg": 12.7,
+      "day_n": 26,
+      "night_avg": 26.0,
+      "night_n": 22,
+      "ce_pct": 77.1,
+      "leases": 1,
+      "unassigned": false
+    },
+    {
+      "agent": "Santiago Dagda",
+      "day_avg": 14.6,
+      "day_n": 105,
+      "night_avg": 19.5,
+      "night_n": 73,
+      "ce_pct": 80.3,
+      "leases": 0,
+      "unassigned": false
+    },
+    {
+      "agent": "Leo Rodriguez",
+      "day_avg": 16.1,
+      "day_n": 49,
+      "night_avg": 22.1,
+      "night_n": 49,
+      "ce_pct": 83.7,
+      "leases": 0,
+      "unassigned": false
+    },
+    {
+      "agent": "Jesus Leasing Agent",
+      "day_avg": 17.1,
+      "day_n": 50,
+      "night_avg": 22.8,
+      "night_n": 39,
+      "ce_pct": 70.8,
+      "leases": 0,
+      "unassigned": false
+    },
+    {
+      "agent": "Allison Serrano",
+      "day_avg": 17.5,
+      "day_n": 56,
+      "night_avg": 24.5,
+      "night_n": 40,
+      "ce_pct": 72.9,
+      "leases": 0,
+      "unassigned": false
+    },
+    {
+      "agent": "Angelica Muniz",
+      "day_avg": 21.1,
+      "day_n": 361,
+      "night_avg": 19.1,
+      "night_n": 207,
+      "ce_pct": 50.4,
+      "leases": 3,
+      "unassigned": false
+    },
+    {
+      "agent": "Diana Ruiz",
+      "day_avg": 23.6,
+      "day_n": 237,
+      "night_avg": 27.6,
+      "night_n": 139,
+      "ce_pct": 91.8,
+      "leases": 1,
+      "unassigned": false
+    },
+    {
+      "agent": "Andrea Perez",
+      "day_avg": 39.8,
+      "day_n": 7,
+      "night_avg": 16.3,
+      "night_n": 3,
+      "ce_pct": 20.0,
+      "leases": 0,
+      "unassigned": false
+    },
+    {
+      "agent": "Olga Bobko",
+      "day_avg": 77.4,
+      "day_n": 1,
+      "night_avg": 42.1,
+      "night_n": 3,
+      "ce_pct": 25.0,
+      "leases": 0,
+      "unassigned": false
+    },
+    {
+      "agent": "Karyn Aslanian",
+      "day_avg": null,
+      "day_n": 0,
+      "night_avg": null,
+      "night_n": 0,
+      "ce_pct": null,
+      "leases": 0,
+      "unassigned": false
+    },
+    {
+      "agent": "Unassigned",
+      "day_avg": 9.4,
+      "day_n": 56,
+      "night_avg": 32.7,
+      "night_n": 35,
+      "ce_pct": 24.2,
+      "leases": 0,
+      "unassigned": true
+    }
+  ]
+}
